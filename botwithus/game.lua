@@ -31,7 +31,7 @@ Game.__index = Game
 
 -- The agent snapshot protocol this framework is written for. It moves in lockstep with
 -- the native host's protocol version (and the agent's).
-Game.PROTOCOL_VERSION = 25
+Game.PROTOCOL_VERSION = 26
 
 -- Why a host built for another protocol is refused, or nil when it matches: the surface's
 -- tables would not be the shapes this framework reads.
@@ -234,8 +234,13 @@ end
 --   moving           true while you are moving
 --   stance_id        your render (stance) animation set
 --   spot_anim_id     first active spot anim (graphic), -1 for none
---   following_index  server index you are following, -1 for none
+--   following_index  server index you are following, -1 for none. An NPC index can be
+--                    anything up to 65535, so test `following_index ~= -1`, never `> 0`.
 -- Out of the world the flags read false and the ids -1. An older host leaves them all nil.
+-- Wire v26 (host ABI 9) adds:
+--   following_type   what following_index names: "npc" or "player"; nil when following
+--                    nothing. NPC and player indices are separate number spaces, so the index
+--                    alone does not say which entity it is.
 function Game:self()
   return with_facing(surface().self(host(self)))
 end
@@ -249,7 +254,9 @@ end
 -- Host ABI 5 adds animation_id (-1 when not animating), hp and max_hp (raw, as the client
 -- holds them; max_hp 0 means unknown, and then hp means nothing: health_ratio stays -1 there),
 -- spot_anim_id, stance_id, following_index (-1 for none) and moving. Player rows gain the same
--- last four. An older host leaves them nil.
+-- last four. An older host leaves them nil. Wire v26 makes following_index the full index (an
+-- NPC index can be up to 65535) and adds following_type ("npc", "player", or nil when following
+-- nothing) on NPC and player rows, as on Game:self().
 function Game:npcs()
   local raw = surface().npcs(host(self))
   for _, n in ipairs(raw) do with_facing(n) end
