@@ -39,7 +39,6 @@ T["framework protocol matches the host lockstep value"] = function(assert_)
   assert_(bot.PROTOCOL_VERSION == 26, "framework is written for v26")
   _G.bwu = fake_bwu.new()
   assert_(bot.Game.attach() ~= nil, "a v26 surface attaches")
-
 end
 
 T["game facade decodes self into a Tile"] = function(assert_)

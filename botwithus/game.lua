@@ -257,7 +257,6 @@ end
 -- last four. An older host leaves them nil. Wire v26 makes following_index the full index (an
 -- NPC index can be up to 65535) and adds following_type ("npc", "player", or nil when following
 -- nothing) on NPC and player rows, as on Game:self().
-
 function Game:npcs()
   local raw = surface().npcs(host(self))
   for _, n in ipairs(raw) do with_facing(n) end
