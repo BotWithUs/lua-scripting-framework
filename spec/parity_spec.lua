@@ -134,6 +134,36 @@ T["the ABI 5 self, NPC and player fields reach the script"] = function(assert_)
   assert_(n.hp == 4321 and n.max_hp == 5000 and n.moving and n.spot_anim_id == 2148, "npc")
 end
 
+-- Wire v26: the full following index and its kind pass through unchanged. The rows come from
+-- the native host, which decodes the wire (its parity_bindings test pins the decode); these pin
+-- that Game:self() / :npcs() / :players() keep both fields, with no narrowing and no defaulting.
+T["v26: following_index and following_type reach the script on every row kind"] = function(assert_)
+  local g = attach({
+    self_ = { valid = true, tile = { x = 3200, y = 3200, plane = 0 }, server_index = 1000,
+              orientation = 0, following_index = 40000, following_type = "npc" },
+    npcs_ = {
+      { server_index = 55, type_id = 1, tile = { x = 3201, y = 3200, plane = 0 },
+        orientation = 0, following_index = 65535, following_type = "npc" },
+      { server_index = 56, type_id = 1, tile = { x = 3202, y = 3200, plane = 0 },
+        orientation = 0, following_index = 325, following_type = "player" },
+      { server_index = 57, type_id = 1, tile = { x = 3203, y = 3200, plane = 0 },
+        orientation = 0, following_index = -1 },
+    },
+    players_ = {
+      { server_index = 7, tile = { x = 3204, y = 3200, plane = 0 }, orientation = 0,
+        following_index = 325, following_type = "npc" },
+    },
+  })
+  local me = g:self()
+  assert_(me.following_index == 40000 and me.following_type == "npc", "self")
+  local n = g:npcs()
+  assert_(n[1].following_index == 65535 and n[1].following_type == "npc", "npc at the top index")
+  assert_(n[2].following_index == 325 and n[2].following_type == "player", "npc follows a player")
+  assert_(n[3].following_index == -1 and n[3].following_type == nil, "npc follows nothing")
+  local p = g:players()[1]
+  assert_(p.following_index == 325 and p.following_type == "npc", "player follows an npc")
+end
+
 -- Components and the raw escape hatches -------------------------------------------------------
 
 local COMPONENT = { iface = 1473, comp = 5, sub = -1, text = "Logs", x = 100, visible_global = true }

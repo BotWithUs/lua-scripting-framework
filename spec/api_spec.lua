@@ -16,15 +16,15 @@ end
 
 T["protocol version comes from the surface"] = function(assert_)
   _G.bwu = fake_bwu.new()
-  assert_(bot.protocol_version() == 25, "surface reports v25")
+  assert_(bot.protocol_version() == 26, "surface reports v26")
 end
 
 T["attach refuses a host built for another protocol"] = function(assert_)
-  _G.bwu = fake_bwu.new({ protocol_version = 23 })
+  _G.bwu = fake_bwu.new({ protocol_version = 25 })
   local ok, err = pcall(bot.Game.attach)
-  assert_(not ok, "attach to a v23 surface must fail")
-  assert_(tostring(err):find("built for agent protocol v25", 1, true), "names the framework's protocol: " .. tostring(err))
-  assert_(tostring(err):find("speaks v23", 1, true), "names the host's protocol: " .. tostring(err))
+  assert_(not ok, "attach to a v25 surface must fail")
+  assert_(tostring(err):find("built for agent protocol v26", 1, true), "names the framework's protocol: " .. tostring(err))
+  assert_(tostring(err):find("speaks v25", 1, true), "names the host's protocol: " .. tostring(err))
   assert_(#_G.bwu._state.attaches == 0, "the native attach is never reached")
 end
 
@@ -36,9 +36,10 @@ T["attach refuses a surface with no protocol version"] = function(assert_)
 end
 
 T["framework protocol matches the host lockstep value"] = function(assert_)
-  assert_(bot.PROTOCOL_VERSION == 25, "framework is written for v25")
+  assert_(bot.PROTOCOL_VERSION == 26, "framework is written for v26")
   _G.bwu = fake_bwu.new()
-  assert_(bot.Game.attach() ~= nil, "a v25 surface attaches")
+  assert_(bot.Game.attach() ~= nil, "a v26 surface attaches")
+
 end
 
 T["game facade decodes self into a Tile"] = function(assert_)
