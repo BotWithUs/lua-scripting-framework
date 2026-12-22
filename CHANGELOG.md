@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- **Typed interface components** (`botwithus.component_node`; no protocol or host change).
+  - `game:component_node(iface, comp)`, `:component_nodes(targets)`, `:component_tree(iface[, comp])`
+    and `:component_node_at(x, y)` return the agent's component table with methods on it:
+    `kind`, `is_hidden`, `is_visible`, `is_visible_global`, `is_scrollable`, `exists`,
+    `parent_ref`, `parent_node`, `children`, `descendants`, `is_root`, `ops`, `options`,
+    `has_option`, `interact`, `interact_op`, `select_dialog_option` and `drag_onto`. `node.text`
+    and `pairs(node)` work as on the plain table. Navigation inside a tree sends nothing.
+  - `component_nodes` refuses more than 64 targets, which the agent would cut short, and keeps a
+    missing component in place with `iface` -1.
+  - `bot.ComponentCategory`, and all sixteen categories as `CQ.<NAME>` (there were six).
+  - Component queries return these nodes and gain `root`, `with_kind`, `with_gameval` and
+    `interact_first`; `tree()` has `:root()` and `:node(iface, comp)`. `CQ:children` no longer
+    scans the whole tree per call.
+  - `Actions.COMPONENT_DRAG` (5001) and `Actions.component_drag(source, target)`.
+  - A component table without the `visible` / `visible_global` keys (an older agent) now takes both
+    from `hidden`. `CQ:visible()` used to match nothing there.
+
 ## 1.1.0 — 2026-11-21
 
 - **Tests: the fake host drops queued events on unsubscribe (no framework change).**

@@ -17,6 +17,9 @@ Actions.DIALOGUE        = 30
 -- Fire a component's CS2 trigger: p1 = (iface << 16) | comp,
 -- p2 = (triggerType << 16) | (sub & 0xFFFF), p3 = the trigger's arg (see botwithus.input for keys).
 Actions.COMPONENT_TRIGGER = 5003
+-- Drag one component onto another: p1 = the source's (iface << 16) | comp, p2 = the target's,
+-- p3 = (source sub << 16) | (target sub & 0xFFFF), a sub of -1 meaning none.
+Actions.COMPONENT_DRAG  = 5001
 
 -- Older names, kept so existing scripts keep loading. COMPONENT_CLICK is the same id.
 -- DIALOGUE_OPTION used to be 43, an id the agent does not have; it now names the real one.
@@ -28,6 +31,7 @@ Actions.DEFAULT_OPTION = 1
 Actions.NO_SUB_SLOT    = -1
 
 local COMPONENT_SHIFT = 16
+local SUB_MASK = 0xFFFF
 
 -- The (iface << 16) | comp hash a component action carries.
 function Actions.component_hash(interface_id, component_id)
@@ -55,6 +59,22 @@ function Actions.dialogue_option(interface_id, component_id)
   end
   return { id = Actions.DIALOGUE, p1 = 0, p2 = Actions.NO_SUB_SLOT,
            p3 = Actions.component_hash(interface_id, component_id) }
+end
+
+-- The low 32 bits of `value` as the signed integer an action parameter is.
+local function to_i32(value)
+  local low = value & 0xFFFFFFFF
+  return low >= 0x80000000 and low - 0x100000000 or low
+end
+
+-- Drag `source` onto `target`, as a player's drag and release does. Each is { iface, comp[, sub] }
+-- (sub defaults to -1, none): a component node, or what Target.ref gives.
+function Actions.component_drag(source, target)
+  local from_sub, to_sub = source.sub or Actions.NO_SUB_SLOT, target.sub or Actions.NO_SUB_SLOT
+  return { id = Actions.COMPONENT_DRAG,
+           p1 = Actions.component_hash(source.iface, source.comp),
+           p2 = Actions.component_hash(target.iface, target.comp),
+           p3 = to_i32((from_sub << COMPONENT_SHIFT) | (to_sub & SUB_MASK)) }
 end
 
 return Actions
