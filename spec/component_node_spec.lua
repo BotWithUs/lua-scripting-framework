@@ -343,15 +343,32 @@ T["component node: a gone component has no ops, another refusal is nil and its c
   assert_(#S.actions() == 0, "nothing queued")
 end
 
--- Failure: a sub of -1 not masked in the low half, or a parameter outside a signed 32-bit int.
-T["component drag: both subs packed, signed 32-bit"] = function(assert_)
+-- Failure: a sub of -1 not masked in the low half.
+T["component drag: both subs packed"] = function(assert_)
   local cases = { { 3, 9, 196617 }, { -1, -1, -1 }, { -1, 4, -65532 }, { 4, -1, 327679 },
-                  { 0x8000, 0, -2147483648 }, { 0, 0, 0 } }
+                  { 32767, 0, 2147418112 }, { 0, 32767, 32767 }, { 0, 0, 0 } }
   for _, c in ipairs(cases) do
     local a = Actions.component_drag(Target.ref(1473, 5, c[1]), Target.ref(1430, 64, c[2]))
     assert_(a.id == 5001 and a.p1 == ((1473 << 16) | 5) and a.p2 == ((1430 << 16) | 64), "from, to")
     assert_(a.p3 == c[3], c[1] .. " onto " .. c[2] .. ": " .. a.p3)
   end
+end
+
+-- Failure: a sub past 32767 sent, which the agent reads as negative: the container, not the slot.
+T["component drag: a sub outside -1..32767 is refused, nothing queued"] = function(assert_)
+  local game = attach({ get_components = function(p)
+    local out = {}
+    for i, t in ipairs(p.targets) do out[i] = full_map({ comp = t[2], sub = t[2] }) end
+    return { components = out }
+  end })
+  local top, past, fine = table.unpack(game:component_nodes({ { 9, 32767 }, { 9, 32768 }, { 9, 4 } }))
+  assert_(S.raises(function() past:drag_onto(fine) end, "source sub must be"), "source 32768")
+  assert_(S.raises(function() fine:drag_onto(past) end, "target sub must be"), "target 32768")
+  for _, bad in ipairs({ -2, 1.5 }) do
+    assert_(S.raises(function() fine:drag_onto(Target.ref(1, 2, bad)) end, "target sub must be"), "target " .. bad)
+  end
+  assert_(#S.actions() == 0, "nothing queued")
+  assert_(top:drag_onto(fine) == true and fine:drag_onto(top) == true and #S.actions() == 2, "32767")
 end
 
 T["component drag: a node onto a node and onto a plain ref"] = function(assert_)

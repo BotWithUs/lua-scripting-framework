@@ -61,20 +61,27 @@ function Actions.dialogue_option(interface_id, component_id)
            p3 = Actions.component_hash(interface_id, component_id) }
 end
 
--- The low 32 bits of `value` as the signed integer an action parameter is.
-local function to_i32(value)
-  local low = value & 0xFFFFFFFF
-  return low >= 0x80000000 and low - 0x100000000 or low
+-- The agent reads each sub of a drag as a signed 16-bit value.
+local MAX_DRAG_SUB = 32767
+
+local function drag_sub(component, role)
+  local sub = component.sub or Actions.NO_SUB_SLOT
+  if math.type(sub) ~= "integer" or sub < Actions.NO_SUB_SLOT or sub > MAX_DRAG_SUB then
+    error(("botwithus: the drag %s sub must be -1 (none) or 0..%d, got %s")
+      :format(role, MAX_DRAG_SUB, tostring(sub)), 3)
+  end
+  return sub
 end
 
 -- Drag `source` onto `target`, as a player's drag and release does. Each is { iface, comp[, sub] }
--- (sub defaults to -1, none): a component node, or what Target.ref gives.
+-- (sub defaults to -1, none): a component node, or what Target.ref gives. A sub past 32767 raises:
+-- the agent would read it as negative and drag the container instead of the slot.
 function Actions.component_drag(source, target)
-  local from_sub, to_sub = source.sub or Actions.NO_SUB_SLOT, target.sub or Actions.NO_SUB_SLOT
+  local from_sub, to_sub = drag_sub(source, "source"), drag_sub(target, "target")
   return { id = Actions.COMPONENT_DRAG,
            p1 = Actions.component_hash(source.iface, source.comp),
            p2 = Actions.component_hash(target.iface, target.comp),
-           p3 = to_i32((from_sub << COMPONENT_SHIFT) | (to_sub & SUB_MASK)) }
+           p3 = (from_sub << COMPONENT_SHIFT) | (to_sub & SUB_MASK) }
 end
 
 return Actions
