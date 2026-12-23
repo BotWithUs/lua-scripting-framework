@@ -559,7 +559,7 @@ function Game:exit_to_lobby()
   return true
 end
 
--- The raw front snapshot frame (wire v25 layout), as a string for string.unpack. A fresh copy
+-- The raw front snapshot frame (wire v26 layout), as a string for string.unpack. A fresh copy
 -- per call. The layout is the agent's, and changes with the protocol version.
 function Game:snapshot_bytes()
   return abi5("snapshot_bytes")(host(self))
