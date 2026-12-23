@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Wire protocol v26: the full following index and what it names (needs a native host at
+  protocol 26 and `BWU_ABI_VERSION` 9; a v25 host is refused at attach).** The rows come from
+  the native host, which now reads `following_index` as the full 32-bit index: before, an NPC
+  index of 0x8000 or more wrapped negative, and 0xFFFF read as -1. Self, NPC and player rows
+  gain `following_type`: `"npc"`, `"player"`, or nil when following nothing (always nil when
+  `following_index` is -1). NPC and player indices are separate number spaces, so the index
+  alone could not say which entity it is. Test `following_index ~= -1`, never `> 0`.
+  `Game.PROTOCOL_VERSION` is 26. `orientation` moved inside each wire row; the host reads it,
+  so `facing` / `facing_degrees` are unchanged for scripts.
+
 ## 1.1.0 — 2026-11-21
 
 - **Tests: the fake host drops queued events on unsubscribe (no framework change).**
