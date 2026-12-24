@@ -221,7 +221,14 @@ function M.new(opts)
   -- none was passed). opts.no_walk_options leaves walk_options_supported out (a bwu_host that
   -- predates options); opts.cannot_exclude plays a worldwalker.dll without the _opts pair,
   -- raising the host's refusal for a non-empty exclude.
+  -- Like the host, a negative or non-integer exclude entry raises.
   local function take_options(name, o)
+    for _, index in ipairs(o ~= nil and o.exclude or {}) do
+      if math.type(index) ~= "integer" or index < 0 then
+        error("bwu." .. name .. ": exclude: every entry must be a transition index"
+              .. " (0..2147483647)", 0)
+      end
+    end
     if o ~= nil and opts.cannot_exclude and o.exclude ~= nil and #o.exclude > 0 then
       error("bwu." .. name .. ": this worldwalker.dll has no ww_executor_run_opts /"
             .. " ww_query_opts: cannot exclude transitions; update worldwalker.dll", 0)

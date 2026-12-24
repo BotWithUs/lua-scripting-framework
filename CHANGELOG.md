@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Docs: the README's retry after a failed transition checks `r.fail_transition >= 0` first.** It
+  is -1 when a walk failed on a plain step or had no route, and the host raises on a negative
+  `exclude` entry, so the old example ended in an error.
 - **Typed interface components** (`botwithus.component_node`; no protocol or host change).
   - `game:component_node(iface, comp)`, `:component_nodes(targets)`, `:component_tree(iface[, comp])`
     and `:component_node_at(x, y)` return the agent's component table with methods on it:
