@@ -1,5 +1,9 @@
 -- botwithus.components -- interface component reads, over the agent's existing RPCs.
 --
+-- These return the agent's plain tables. For components with methods (navigation, options,
+-- clicks) use game:component_node / :component_nodes / :component_tree / :component_node_at, see
+-- botwithus.component_node.
+--
 --   local c = game:component(1477, 25)            -- one component of the HUD
 --   if c and c.visible_global then ... end
 --   local ops = game:component_ops(1473, 5, 0)    -- { mask =, ops = { {op, name, transmits} } }
@@ -77,7 +81,8 @@ function Components.tree(rpc, iface, comp)
   return rpc("get_interface_tree", { iface = iface, comp = comp })
 end
 
--- The most specific on-screen component under screen point (x, y), or nil.
+-- The most specific on-screen component at (x, y), or nil. RAW SCREEN pixels, as the Windows
+-- GetCursorPos gives them, not client-window pixels: the agent converts them.
 function Components.at(rpc, x, y)
   return found(rpc("find_component_at", { x = x, y = y }))
 end

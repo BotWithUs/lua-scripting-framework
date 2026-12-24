@@ -26,15 +26,15 @@ end
 
 local LOOT_TREE = { count = 5, nodes = {
   { iface = 1622, comp = 0, sub = -1, category = 1, text = "", item_id = -1, item_amount = 0,
-    visible_global = true, parent = -1 },
+    visible = true, visible_global = true, parent = -1 },
   { iface = 1622, comp = 22, sub = -1, category = 6, text = "Loot All", item_id = -1, item_amount = 0,
-    visible_global = true, parent = 0 },
+    visible = true, visible_global = true, parent = 0 },
   { iface = 1622, comp = 30, sub = 0, category = 4, text = "", item_id = 1521, item_amount = 12,
-    visible_global = true, parent = 0 },
+    visible = true, visible_global = true, parent = 0 },
   { iface = 1622, comp = 30, sub = 1, category = 4, text = "", item_id = 1511, item_amount = 3,
-    visible_global = false, parent = 0 },
+    visible = false, visible_global = false, parent = 0 },
   { iface = 1622, comp = 9, sub = -1, category = 3, text = "<col=ff0000>Loot</col>", item_id = -1,
-    item_amount = 0, visible_global = true, parent = 0 },
+    item_amount = 0, visible = true, visible_global = true, parent = 0 },
 } }
 
 local function loot_opts(extra)

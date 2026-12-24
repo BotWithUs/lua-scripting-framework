@@ -13,6 +13,7 @@ local Events = require("botwithus.events")
 local Inventory = require("botwithus.inventory")
 local Skills = require("botwithus.skills")
 local Components = require("botwithus.components")
+local ComponentNode = require("botwithus.component_node")
 local GrandExchange = require("botwithus.grand_exchange")
 local Worlds = require("botwithus.worlds")
 local Target = require("botwithus.target")
@@ -570,6 +571,13 @@ function Game:static_children(iface, comp) return Components.static_children(rpc
 function Game:dynamic_children(iface, comp) return Components.dynamic_children(rpc_of(self), iface, comp) end
 function Game:interface_tree(iface, comp) return Components.tree(rpc_of(self), iface, comp) end
 function Game:component_at(x, y) return Components.at(rpc_of(self), x, y) end
+
+-- The same reads as typed nodes (botwithus.component_node): the same fields, plus navigation,
+-- options and clicks. :component_node_at takes raw SCREEN pixels.
+function Game:component_node(iface, comp) return ComponentNode.get(self, iface, comp) end
+function Game:component_nodes(targets) return ComponentNode.get_many(self, targets) end
+function Game:component_tree(iface, comp) return ComponentNode.tree(self, iface, comp) end
+function Game:component_node_at(x, y) return ComponentNode.at(self, x, y) end
 
 -- ---- Host ABI 6: GE offers, worlds and hop, target mode and use-on, projection, children with
 -- sub ids, scripts ----
