@@ -172,4 +172,41 @@ T["walk options: an older worldwalker.dll refuses exclusions loudly"] = function
   assert_(g:walk_ex(1, 2, 0, 1, { exclude = {} }).status == W.ARRIVED, "an empty exclude walks")
 end
 
+-- The README's retry after a failed transition, as a script would copy it: the fenced block or
+-- inline code that excludes r.fail_transition.
+local function readme_retry()
+  local spec_path = assert(package.searchpath("spec.walk_spec", package.path))
+  local f = assert(io.open((spec_path:gsub("spec[/\\]walk_spec%.lua$", "README.md")), "r"))
+  local text = f:read("a"):gsub("\r\n", "\n")
+  f:close()
+  local wanted = "exclude = { r.fail_transition }"
+  for block in text:gmatch("\n```lua\n(.-)\n```") do
+    if block:find(wanted, 1, true) then return block end
+  end
+  for line in text:gmatch("[^\n]+") do
+    if line:find(wanted, 1, true) then return (assert(line:match("`(.-)`"))) end
+  end
+  error("the README has no retry example")
+end
+
+-- Runs the README's retry after a walk that ended as `outcome`; the walks it made.
+local function run_readme_retry(outcome)
+  _G.bwu = fake_bwu.new({ walk_progress = result(outcome) })
+  local env = { g = bot.Game.attach(), x = 3210, y = 3205, p = 0, r = result(outcome),
+                assert = assert }
+  assert(load(readme_retry(), "README retry", "t", env))()
+  return rawget(_G, "bwu")._state.walks
+end
+
+T["README retry: a failed transition is excluded from the second walk"] = function(assert_)
+  local walks = run_readme_retry({ status = W.FAILED, fail_step = 1, fail_transition = 42 })
+  local last = walks[#walks]
+  assert_(last.opts.exclude[1] == 42 and last.opts.exclude_loc_siblings == true, "42 excluded")
+end
+
+T["README retry: a walk that failed on no transition raises nothing"] = function(assert_)
+  local walks = run_readme_retry({ status = W.FAILED, fail_step = 3, fail_transition = -1 })
+  for _, walk in ipairs(walks) do assert_(walk.opts == nil, "nothing to exclude, so no retry") end
+end
+
 return T

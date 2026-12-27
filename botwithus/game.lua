@@ -852,7 +852,9 @@ end
 -- older worldwalker.dll without avoid areas with the host's "cannot avoid areas".
 -- (W = botwithus.walk). `exclude` lists transition indices (result.fail_transition,
 -- transition.transition_index) the planner must not use, on every plan and re-plan of the
--- walk. nil, or a table with every field at its default, makes exactly the call made before
+-- walk. Both are -1 when there is no transition to name, and the host raises on a negative
+-- entry: check for >= 0 first.
+-- nil, or a table with every field at its default, makes exactly the call made before
 -- options existed, so an older bwu_host still works. Anything else on a bwu_host without walk
 -- options raises; so does an exclusion the installed worldwalker.dll cannot honour (the host's
 -- "cannot exclude transitions"). Never silently ignored.

@@ -333,9 +333,18 @@ end
 `{ exclude = { ... }, exclude_loc_siblings = true, disabled_moves = W.moves_mask(W.MOVE_CHARTERS) }`.
 
 - `exclude` lists transition indices the planner must not use, on every plan and re-plan.
-  Take them from `r.fail_transition` or `transition.transition_index`. It is how a script
-  routes around a transition that failed:
-  `g:walk_ex(x, y, p, 2, { exclude = { r.fail_transition }, exclude_loc_siblings = true })`.
+  Take them from `r.fail_transition` or `transition.transition_index`, and only when the value
+  is 0 or more: it is -1 when no transition failed (a walk step did, or there was no route), and
+  the host raises on a negative index.
+
+This is how a script routes around a transition that failed:
+
+```lua
+local r = assert(g:walk_ex(x, y, p, 2))
+if r.fail_transition >= 0 then
+  r = g:walk_ex(x, y, p, 2, { exclude = { r.fail_transition }, exclude_loc_siblings = true })
+end
+```
 
 Options are never silently ignored:
 
