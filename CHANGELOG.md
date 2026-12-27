@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 — 2026-12-26
 
 - **Typed interface components** (`botwithus.component_node`; no protocol or host change).
   - `game:component_node(iface, comp)`, `:component_nodes(targets)`, `:component_tree(iface[, comp])`
@@ -15,9 +15,19 @@
   - Component queries return these nodes and gain `root`, `with_kind`, `with_gameval` and
     `interact_first`; `tree()` has `:root()` and `:node(iface, comp)`. `CQ:children` no longer
     scans the whole tree per call.
-  - `Actions.COMPONENT_DRAG` (5001) and `Actions.component_drag(source, target)`.
+  - `Actions.COMPONENT_DRAG` (5001) and `Actions.component_drag(source, target)`, which raises for
+    a sub outside -1..32767 before anything is queued.
   - A component table without the `visible` / `visible_global` keys (an older agent) now takes both
     from `hidden`. `CQ:visible()` used to match nothing there.
+- **The agent's session plan: `game:session_pacing()` and `game:paced_ticks(ticks)`** (needs a
+  native host with `bwu.session_pacing`; native host 1.2.0 does not have it yet, so there the plan
+  reads inactive and `paced_ticks` returns `ticks`; no protocol change).
+  - `session_pacing()` returns `{ active, held, next_press_in_ms, break }`, read-only: whether the
+    agent decides when actions are pressed, how long until the held action's press, and the nearest
+    planned break. It reads inactive on a host or an agent without it.
+  - `paced_ticks(ticks)` is the delay to return from `on_loop`: `ticks` while the agent does not
+    decide the timing, else the ticks until its next planned press, at least
+    `Game.MIN_DEFERRED_TICKS` (1). A script's own pacing then does not add to the agent's.
 
 ## 1.1.0 — 2026-11-21
 
